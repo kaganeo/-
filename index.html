@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>You Are My Love</title>
+<style>body{margin:0;background:#050208;overflow:hidden}canvas{position:fixed;inset:0}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+let c=document.getElementById('c'),x=c.getContext('2d');
+let W,H;function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
+let off=document.createElement('canvas'),ox=off.getContext('2d');
+let drops=[];for(let i=0;i<120;i++)drops.push({x:Math.random()*W,y:Math.random()*H,v:1+Math.random()*3,ch:"YOUAREMYLOVE"});
+let N=900,ps=[];for(let i=0;i<N;i++)ps.push({x:Math.random()*W,y:Math.random()*H,tx:W/2,ty:H/2,s:1+Math.random()*2});
+function getPts(txt,fs){
+off.width=W;off.height=H;ox.clearRect(0,0,W,H);
+ox.fillStyle="#fff";ox.font="bold "+fs+"px Arial";ox.textAlign="center";ox.textBaseline="middle";ox.fillText(txt,W/2,H/2);
+let d=ox.getImageData(0,0,W,H).data,pts=[];
+for(let y=0;y<H;y+=5)for(let xx=0;xx<W;xx+=5){if(d[(y*W+xx)*4+3]>128)pts.push({x:xx,y:y})}
+return pts;
+}
+function heartPts(){
+let pts=[];for(let i=0;i<900;i++){let t=Math.random()*Math.PI*2;
+let hx=16*Math.pow(Math.sin(t),3),hy=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+let sc=Math.min(W,H)/36;pts.push({x:W/2+hx*sc+(Math.random()-0.5)*6,y:H/2-hy*sc+(Math.random()-0.5)*6})}
+return pts;
+}
+let seq=["3","2","1","You","Are","My","Love"];
+let idx=0,phase="seq",phaseT=0;
+function setTarget(pts){
+for(let p of ps){let q=pts[Math.floor(Math.random()*pts.length)]||{x:W/2,y:H/2};p.tx=q.x;p.ty=q.y;}
+}
+function setHeart(){
+let pts=heartPts();for(let p of ps){let q=pts[Math.floor(Math.random()*pts.length)];p.tx=q.x;p.ty=q.y;}
+}
+setTarget(getPts("3",Math.min(W,H)*0.5));
+let last=Date.now();
+function draw(){
+let now=Date.now(),dt=now-last;last=now;phaseT+=dt;
+if(phase==="seq"&&phaseT>1600){phaseT=0;idx++;
+if(idx<seq.length){let fs=seq[idx].length<=1?Math.min(W,H)*0.55:Math.min(W,H)*0.28;setTarget(getPts(seq[idx],fs))}
+else{phase="heart";setHeart();}}
+x.fillStyle="rgba(5,2,8,0.35)";x.fillRect(0,0,W,H);
+x.font="14px monospace";x.fillStyle="rgba(255,77,166,0.7)";
+for(let d of drops){x.fillText(d.ch[Math.floor(Math.random()*d.ch.length)],d.x,d.y);d.y+=d.v;if(d.y>H){d.y=-20;d.x=Math.random()*W}}
+for(let p of ps){
+p.x+=(p.tx-p.x)*0.08;p.y+=(p.ty-p.y)*0.08;
+x.fillStyle=phase==="heart"?"#ff5fb0":"#fff";
+x.beginPath();x.arc(p.x,p.y,p.s,0,7);x.fill();
+}
+if(phase==="heart"){
+x.fillStyle="#ffc0dd";x.font="bold "+Math.min(W,400)*0.05+"px Arial";x.textAlign="center";x.fillText("I Love You Sayang",W/2,H/2);
+}
+requestAnimationFrame(draw)}draw();
+</script></body></html>
+
